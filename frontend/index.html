@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Central | Meu Acervo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN E CADASTRO -->
+<div id="auth" class="auth">
+    <form id="authForm" class="auth-card">
+        <div class="brand">
+            <b>Book<span>i</span></b>
+        </div>
+
+        <h2 id="authTitle">Acessar biblioteca</h2>
+        <p>Entre para gerenciar o acervo.</p>
+
+        <input id="authNome"
+               placeholder="Nome completo (apenas cadastro)"
+               class="hidden">
+
+        <input id="authEmail"
+               type="email"
+               placeholder="E-mail"
+               required>
+
+        <input id="authSenha"
+               type="password"
+               placeholder="Senha"
+               minlength="6"
+               required>
+
+        <button class="primary" type="submit">
+            Continuar
+        </button>
+
+        <button id="toggleAuth" type="button" class="text-btn">
+            Criar uma conta
+        </button>
+
+        <p id="authMessage" class="error"></p>
+    </form>
+</div>
+
+<!-- SISTEMA -->
+<div id="app" class="layout hidden">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+        <div class="brand">
+            <b>Book<span>i</span></b>
+            <small>Biblioteca Central</small>
+        </div>
+
+        <div class="nav-label">USUÁRIO</div>
+
+        <button class="nav" data-page="inicio">
+            ⌂ &nbsp; Início
+        </button>
+
+        <div class="nav-label admin-label">
+            ADMINISTRAÇÃO
+        </div>
+
+        <button class="nav active" data-page="livros">
+            ▤ &nbsp; Meu Acervo
+        </button>
+
+        <button class="nav" data-page="emprestimos">
+            ▣ &nbsp; Empréstimos
+        </button>
+
+        <button class="nav" data-page="leitores">
+            ♧ &nbsp; Leitores
+        </button>
+
+        <button class="nav" data-page="config">
+            ⚙ &nbsp; Configurações
+        </button>
+    </aside>
+
+    <div class="main">
+
+        <!-- CABEÇALHO -->
+        <header class="topbar">
+            <div class="location">
+                ● &nbsp; Biblioteca Central
+            </div>
+
+            <div class="profile">
+                <span id="userName">Administrador</span>
+                <button id="logout" title="Sair">↪</button>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <div class="heading">
+                <div>
+                    <div class="eyebrow">ADMINISTRAÇÃO</div>
+                    <h1 id="pageTitle">Meu Acervo</h1>
+                    <p id="pageDescription">
+                        Gerencie obras, leitores e empréstimos
+                        em um só lugar.
+                    </p>
+                </div>
+
+                <button id="addButton" class="primary">
+                    ＋ &nbsp; Adicionar nova obra
+                </button>
+            </div>
+
+            <div id="notice" role="status"></div>
+
+            <!-- PÁGINA DE LIVROS -->
+            <section id="livrosPage">
+
+                <div class="tabs">
+                    <button class="tab active">Obras</button>
+                    <button class="tab" disabled>Materiais especiais</button>
+                    <button class="tab" disabled>Autoridades</button>
+                    <button class="tab" disabled>Categorias</button>
+                </div>
+
+                <div class="stats">
+
+                    <article>
+                        <div class="stat-icon purple">▤</div>
+                        <div>
+                            <small>OBRAS</small>
+                            <strong id="totalObras">—</strong>
+                            <span>Títulos cadastrados</span>
+                        </div>
+                    </article>
+
+                    <article>
+                        <div class="stat-icon green">▱</div>
+                        <div>
+                            <small>EXEMPLARES</small>
+                            <strong id="totalExemplares">—</strong>
+                            <span>Quantidade total</span>
+                        </div>
+                    </article>
+
+                    <article>
+                        <div class="stat-icon yellow">◷</div>
+                        <div>
+                            <small>DISPONÍVEIS</small>
+                            <strong id="totalDisponiveis">—</strong>
+                            <span>Prontos para empréstimo</span>
+                        </div>
+                    </article>
+
+                </div>
+
+                <!-- PESQUISA -->
+                <div class="filters">
+                    <input id="searchBooks"
+                           placeholder="Buscar por título, autor ou ISBN">
+
+                    <select id="availabilityFilter">
+                        <option value="all">Todos os livros</option>
+                        <option value="available">
+                            Com exemplares disponíveis
+                        </option>
+                        <option value="unavailable">
+                            Indisponíveis
+                        </option>
+                    </select>
+                </div>
+
+                <!-- TABELA DE LIVROS -->
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CAPA</th>
+                                <th>TÍTULO</th>
+                                <th>AUTOR</th>
+                                <th>EDITORA</th>
+                                <th>BIBLIOTECA</th>
+                                <th>EXEMPLARES</th>
+                                <th>AÇÕES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="booksRows"></tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <!-- PÁGINA DE LEITORES -->
+            <section id="leitoresPage" class="hidden">
+
+                <div class="filters">
+                    <input id="searchReaders"
+                           placeholder="Buscar leitor por nome ou e-mail">
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>NOME</th>
+                                <th>E-MAIL</th>
+                                <th>TELEFONE</th>
+                                <th>AÇÕES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="readersRows"></tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <!-- PÁGINA DE EMPRÉSTIMOS -->
+            <section id="emprestimosPage" class="hidden">
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>LEITOR</th>
+                                <th>LIVRO</th>
+                                <th>EMPRÉSTIMO</th>
+                                <th>PREVISÃO</th>
+                                <th>DATA DE DEVOLUÇÃO</th>
+                                <th>STATUS</th>
+                                <th>AÇÕES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loansRows"></tbody>
+                    </table>
+                </div>
+
+            </section>
+
+
+            <!-- PÁGINA INICIAL -->
+            <section id="inicioPage" class="hidden">
+
+                <div class="welcome">
+                <h2>Bem-vindo ao Booki!</h2>
+            <p>
+                Acompanhe os principais indicadores
+                da Biblioteca Central.
+            </p>
+                </div>
+
+             <!-- INDICADORES DO DASHBOARD -->
+                 <div class="dashboard">
+
+                <div class="dashboard-card">
+                <h3>Livros cadastrados</h3>
+                     <p id="totalLivros">0</p>
+                 </div>
+
+                <div class="dashboard-card">
+                 <h3>Leitores cadastrados</h3>
+                     <p id="totalLeitores">0</p>
+                </div>
+
+                <div class="dashboard-card">
+                <h3>Empréstimos ativos</h3>
+                     <p id="emprestimosAtivos">0</p>
+                </div>
+
+                <div class="dashboard-card">
+                <h3>Exemplares disponíveis</h3>
+                    <p id="livrosDisponiveis">0</p>
+                </div>
+
+                </div>
+            
+            <!-- LIVROS MAIS EMPRESTADOS -->
+                <div class="welcome" style="margin-top: 20px;">
+                <h3>Livros mais emprestados</h3>
+
+                <p>Confira os livros mais procurados da biblioteca.</p>
+
+            <table>
+                <thead>
+                     <tr>
+                        <th>POSIÇÃO</th>
+                        <th>LIVRO</th>
+                        <th>TOTAL DE EMPRÉSTIMOS</th>
+                    </tr>
+                </thead>
+
+            <tbody id="mostBorrowedRows">
+            </tbody>
+            </table>
+        </div>
+
+        <!-- EMPRÉSTIMOS ATRASADOS -->
+<div class="welcome">
+    <h3>Empréstimos atrasados</h3>
+
+    <p>
+        Acompanhe os livros com devolução
+        pendente após o prazo.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>LEITOR</th>
+                <th>LIVRO</th>
+                <th>PREVISÃO</th>
+                <th>DIAS DE ATRASO</th>
+            </tr>
+        </thead>
+
+        <tbody id="overdueRows"></tbody>
+    </table>
+</div>
+
+<!-- ÚLTIMOS EMPRÉSTIMOS -->
+<div class="dashboard-loans">
+
+    <h2>Últimos empréstimos</h2>
+
+    <p>
+        Acompanhe os empréstimos recentes da biblioteca.
+    </p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Leitor</th>
+                    <th>Livro</th>
+                    <th>Empréstimo</th>
+                    <th>Previsão</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="dashboardLoans">
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+            </section>
+
+
+            <!-- CONFIGURAÇÕES -->
+            <section id="configPage" class="hidden">
+                <div class="welcome">
+                    API configurada:
+                    <code id="apiLabel"></code>
+
+                    <p>
+                        As operações administrativas exigem
+                        autenticação.
+                    </p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<!-- JANELA DE CADASTRO E EDIÇÃO -->
+<dialog id="modal">
+    <form id="recordForm">
+
+        <div class="modal-head">
+            <h2 id="modalTitle">Cadastrar</h2>
+
+            <button type="button"
+                    id="closeModal"
+                    class="close">×</button>
+        </div>
+
+        <div id="formFields" class="fields"></div>
+
+        <div class="modal-actions">
+            <button type="button"
+                    id="cancelModal"
+                    class="secondary">
+                Cancelar
+            </button>
+
+            <button type="submit" class="primary">
+                Salvar
+            </button>
+        </div>
+
+    </form>
+</dialog>
+
+<script src="script.js"></script>
+
+</body>
+</html>

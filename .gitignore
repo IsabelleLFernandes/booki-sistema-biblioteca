@@ -1,0 +1,25 @@
+# Dependências do Node.js
+node_modules/
+
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+
+# Backups do banco de dados
+*.backup
+*.dump
+
+# Arquivos de log
+*.log
+
+# Cobertura de testes
+coverage/
+
+# Arquivos temporários
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Configurações locais do VS Code
+.vscode/
